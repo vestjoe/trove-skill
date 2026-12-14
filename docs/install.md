@@ -16,8 +16,8 @@
 Clone the repository and run the installer from it:
 
 ```sh
-git clone https://github.com/vestjoe/trove-skill.git trove
-cd trove
+git clone https://github.com/vestjoe/trove-skill.git
+cd trove-skill
 ```
 
 | Tool | Scope | Command |
@@ -33,48 +33,49 @@ Restart OpenCode or Claude Code afterwards so it picks up the new commands.
 
 ## Verify your install
 
-This uses the sample data in `tests/fixtures/` (synthetic and lab data). From the repository root, make a scratch directory with a copy of it and start your tool there:
+Use a new scratch directory so earlier imports don't affect the results. From the repository root, copy the synthetic and lab data into it.
 
 ```sh
-mkdir -p ~/loot-demo
+mkdir ~/loot-demo
 cp -R tests/fixtures ~/loot-demo/fixtures
+```
+
+If you installed Trove for one project, repeat the [install command](#run-the-installer) with `--project ~/loot-demo` for this check.
+
+Start OpenCode or Claude Code in the scratch directory. For Claude Code, replace `opencode` with `claude`.
+
+```sh
 cd ~/loot-demo
 opencode
 ```
 
-If you use Claude Code, run `claude` instead of `opencode`. Then run these five commands in order.
+Run these five commands in order.
 
 1. `/loot-init demo`
 
-    Correct: it creates `demo.loot/` in `~/loot-demo` and says later commands find it from this directory.
+    Check that Trove creates `~/loot-demo/demo.loot/`. The agent tells you how later commands find it.
 
 2. `/loot-import fixtures`
 
-    Correct: 77 files read (99 inputs once zip members are counted). It refuses and names 3 (an encrypted zip member, a nested zip, a truncated nmap XML). 12 inputs wait for AI extraction (7 whole files and the unread lines of 5 others), and the agent extracts them in the same turn, then reports what it kept and dropped. A dropped host link for "dc01" is correct: two hosts in the sample data carry that name. This step takes a few minutes.
+    Trove reads 88 files and counts 110 inputs including zip members. The [import report](commands.md#import) lists 3 refusals and 10 inputs pending AI extraction.
+
+    In the same turn, the agent reads 7 whole files and the unread lines from 3 others. It reports what Trove kept and dropped. Two hosts share the name `dc01`, so Trove may drop a link that uses that name alone.
 
 3. `/loot-find smb`
 
-    Correct: services on port 445 (and 139 where a scan named it) on the 10.10.10.x, 10.10.20.x and 192.168.56.x hosts and one IPv6 host, and the SMB findings such as "SMB signing not required", each with the file it came from.
+    Look for services on ports 445 and 139 and findings such as "SMB signing not required". Check that the agent gives the source file for each result.
 
 4. `/loot-chat "which credentials work on which hosts?"`
 
-    Correct: under **From the data**, the agent lists the credentials a login confirmed, each with its hosts and its record id:
+    Under **From the data**, check for 10 credential records with a confirmed login on at least one host. The agent gives the record id and hosts for each. Five records also list hosts where the login had admin access (`admin_hosts`).
 
-    - `rickon.stark` (north.acme.local) on 10.10.10.6 and 10.10.10.8
-    - `svc_backup` on 10.10.10.6
-    - `Administrator` (essos.local) on 10.10.10.9, admin there (`admin_hosts`)
-    - `Administrator` (lab-01.local) on 10.10.20.10 and 10.10.20.22, admin on 10.10.20.10
-    - `backup.ops` on 10.10.20.21 and 10.10.20.10, admin on both
-    - `jojen.reed` on 192.168.56.24, admin there
-    - `goadmin` (north.sevenkingdoms.local) on 192.168.56.22, admin there
-
-    It names the other credentials (hashes, AS-REP, kerberoast) as not tried anywhere and gives them no guessed host. It may also mention what the sample notes claim, for example svc_backup on 10.10.10.7. That is correct only if it says those values come from `ai` extraction and not from a login. Any advice is under **Suggestions (not from the data)**.
+    If the agent mentions a claim from the sample notes, it should identify the note as the source. A note alone can't confirm a login.
 
 5. `/loot-note "jon.snow kerberoast hash still uncracked" --host 10.10.10.6 --tag todo`
 
-    Correct: it reports a `note:` id. The note text doesn't contain `--host` or `--tag`. `/loot-find --type note` shows `host_id host:10.10.10.6` and tag `todo`. The agent may also extract a credential from the note.
+    Check that the agent reports a `note:` id. Run `/loot-find --type note` and look for `host_id host:10.10.10.6` and the tag `todo`. The note text should contain neither `--host` nor `--tag`.
 
-When you're done, `rm -r ~/loot-demo` removes the scratch directory and its engagement.
+When you're done, remove the scratch directory you created for this check.
 
 ## Uninstall
 

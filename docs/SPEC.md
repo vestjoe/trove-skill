@@ -32,6 +32,7 @@ When the records can't answer one of these from cited fields, the data model cha
 |---|---|
 | Name | Trove. The skill, its commands and its files keep the name `loot`: `/loot-*`, `loot.py`, `<name>.loot/` |
 | Language | Python ≥ 3.11, standard library only, always run with `uv run --script` |
+| Interface | Command line only. No TUI or GUI. |
 | Data format | One JSON file per record; operator notes as Markdown; raw blobs verbatim |
 | Engagement location | `./<name>.loot/` beside the user, found in the working directory, or as the working directory or a parent |
 | Slash commands | One per verb: `/loot-init`, `/loot-import`, `/loot-find`, `/loot-chat`, `/loot-note` |
@@ -52,7 +53,7 @@ From the OpenCode docs (`opencode.ai/docs/skills`, `/docs/commands`) and the Cla
 
 ```
 trove-skill/
-  README.md  LICENSE  AGENTS.md  CLAUDE.md
+  README.md  LICENSE
   zensical.toml          the documentation site's configuration
   CONTRIBUTING.md  SECURITY.md
   install.sh             Linux/macOS installer
