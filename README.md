@@ -47,8 +47,8 @@ north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+b72
 Clone the repository and run the installer from it:
 
 ```sh
-git clone https://github.com/vestjoe/trove-skill.git trove
-cd trove
+git clone https://github.com/vestjoe/trove-skill.git
+cd trove-skill
 ```
 
 | Tool | Scope | Command |

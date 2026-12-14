@@ -20,8 +20,8 @@ Attach only synthetic or lab data, never output from a real engagement.
 You need [uv](https://docs.astral.sh/uv/) and git.
 
 ```sh
-git clone https://github.com/vestjoe/trove-skill.git trove
-cd trove
+git clone https://github.com/vestjoe/trove-skill.git
+cd trove-skill
 uv run --python 3.11 python -m unittest discover -s tests -t .
 ```
 

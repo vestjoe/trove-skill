@@ -2,7 +2,7 @@
 
 The slash commands are what you type in OpenCode or Claude Code. Each one tells the agent to run a verb of the `loot` CLI and report what it printed, and you can run those verbs yourself too.
 
-The engagement is the `<name>.loot/` directory in the directory where you started OpenCode or Claude Code. If you started inside `<name>.loot/` itself, it is that one.
+Start OpenCode or Claude Code inside `<name>.loot/` or in its parent directory. If you have several engagements, tell the agent which one to use. The [CLI options](#the-loot-cli) explain how Trove finds it.
 
 ## Slash commands
 
@@ -80,12 +80,12 @@ uv run -q --script <skills>/loot/scripts/loot.py [-e ENGAGEMENT] <verb> [options
 
 `<skills>` is the `.claude/skills` directory you installed into. The examples below write `loot` for that whole line.
 
-Options every verb takes:
+The CLI accepts these options.
 
 | Option | Does |
 |---|---|
 | `-e`, `--engagement <name or path>` | Use that engagement. Put it before or after the verb. The CLI refuses two different values. |
-| `--json` | Print JSON instead of text, for exact values. |
+| `--json` | Put it after the verb to print JSON instead of text. |
 | `-V`, `--version` | Print the version and exit (before the verb). |
 
 The CLI looks for the engagement in this order: `-e`, then `LOOT_ENGAGEMENT`, then the current directory or a parent if it is a `<name>.loot/` directory, then the one `*.loot` directory in the current directory.
@@ -127,21 +127,24 @@ Commands find it when run from ~/loot-demo or inside it, or with -e demo, or wit
 loot import <path|-> [--tool T] [--realm D] [--no-ai]
 ```
 
-Stores a file, a directory (walked in path order) or standard input (`-`) verbatim under `raw/`, then routes each file to the parser that recognises it. It imports zip members one by one. Importing the same file again changes nothing, unless you name a parser with `--tool`: then Trove reads the stored file with that parser and the note says `stored earlier; read again by <parser>`. Records merge, so reading a file again never duplicates them.
+Trove stores each file or standard input (`-`) verbatim under `raw/`, then sends it to the parser that recognises it. It reads directories in path order and imports zip members one by one.
+
+Trove usually skips files it already holds. Use `--tool` to read a stored text file again with a specific parser. Trove also reads a file again if it's still pending AI extraction and a parser now recognises it.
 
 The report lists each file with its parser and the records it touched. Then it gives the records added and updated in this import, what the engagement now holds, any refused inputs and the files left for AI extraction. Per-file counts overlap, because two files can touch one record, so don't add them up.
 
 ```
 $ loot import fixtures --no-ai
+Imported into demo: 110 input(s)
 ...
   fixtures/users/user-list.txt  173 bytes  pending AI extraction
-This import: 496 new record(s), 126 updated
-demo now holds: 68 credential, 36 finding, 153 group, 36 host, 41 principal, 83 relationship, 73 service, 6 share
+This import: 520 new record(s), 130 updated
+demo now holds: 82 credential, 36 finding, 153 group, 39 host, 45 principal, 83 relationship, 76 service, 6 share
 Refused (3):
   fixtures/archive/mixed.zip/locked.txt: encrypted; Trove holds no password for it
   fixtures/archive/nested.zip/scans.zip: an archive inside an archive; stored, not opened
   fixtures/nmap/nmap-truncated.xml: fixtures/nmap/nmap-truncated.xml is not readable nmap XML: not well-formed XML: unclosed token: line 16, column 33
-Pending AI extraction (12):
+Pending AI extraction (10):
   sha256:547ac0322f8dab2b  fixtures/archive/mixed.zip/notes.txt
   ...
 Left for AI extraction later (--no-ai).
@@ -153,22 +156,22 @@ Left for AI extraction later (--no-ai).
 
 Trove stores an account written `DOMAIN\user` or `user@domain` as the user name plus the domain, whatever file it comes from. A note's `arya.stark@north.sevenkingdoms.local` and NetExec's `north.sevenkingdoms.local\arya.stark` are then one account.
 
-A line-oriented parser (nmap text, NetExec, creds, certipy text) stores the lines that are not its tool's as their own file, named `<file> (lines not read by <parser>)`, and leaves only that file for AI extraction. That way the agent still reads a note that starts like tool output, or the command line that ran the tool.
+When a parser leaves lines unread, Trove stores them in a separate file called `<file> (lines not read by <parser>)`. The agent reads just those lines during AI extraction.
 
 ### `status`
 
 ```
 $ loot status
 demo  ~/loot-demo/demo.loot
-  credential   68
+  credential   82
   finding      36
   group        153
-  host         36
-  principal    41
+  host         39
+  principal    45
   relationship 83
-  service      73
+  service      76
   share        6
-  pending AI extraction: 12
+  pending AI extraction: 10
 ```
 
 ### `pending`
@@ -208,26 +211,32 @@ Both Server 2019. The web box web01 is 10.10.10.5.
 loot ingest-ai <blob> [-f FILE|-] [--chunk N]
 ```
 
-Checks one proposal for one chunk, read from standard input or `FILE`, and writes what passes with origin `ai`. A proposal is a JSON list of records, each field with a value and the text it came from:
+Trove reads a proposal for one chunk from standard input or `FILE`. It checks each field and saves the ones it accepts with origin `ai`.
+
+The proposal must be a JSON object with a `records` array. Each field has a `value` and the exact text that supports it (`evidence`). Save this example as `proposal.json`.
 
 ```json
 {"records": [
   {"type": "host",
    "fields": {"ip": {"value": "10.10.10.7", "evidence": "dc02 (10.10.10.7)"},
-              "hostnames": {"value": ["dc02"], "evidence": "dc02 (10.10.10.7)"}}}
+              "hostnames": {"value": ["dc02"], "evidence": "dc02 (10.10.10.7)"},
+              "os": {"value": "Windows Server 2019", "evidence": "Windows Server 2019"}}}
 ]}
 ```
 
-`ingest-ai` drops a field whose evidence is not in the file, and a naming value (an IP, a hostname, an account, a password) that is not inside its own evidence. It drops a host name that is a domain Trove holds. It also refuses the fields that only a tool observes: `severity`, `banner`, and the `hosts` and `admin_hosts` a login worked on. It prints every drop with its reason:
+`ingest-ai` drops a field if its evidence doesn't appear in the file. An IP, hostname, account or password must also appear in its own evidence. Trove drops a hostname if it already holds that name as a domain. Only a tool can supply `severity`, `banner`, `hosts` and `admin_hosts`.
+
+Trove reports each field it drops and explains why.
 
 ```
 $ loot ingest-ai sha256:f30e7f3021adbe5e < proposal.json
-chunk 1/1: accepted 2 record(s): 0 new, 2 updated, 0 unchanged
+chunk 1/1: accepted 1 record(s): 0 new, 1 updated, 0 unchanged
   dropped: record 1 (host).os: evidence is not in the file: 'Windows Server 2019'
 this file is done
+...
 ```
 
-The file says "Both Server 2019", so the proposed quote "Windows Server 2019" is not in it. An empty `{"records": []}` marks a chunk that states nothing.
+The file says "Both Server 2019", so Trove drops `os` and keeps the IP and hostname. Use `{"records": []}` for a chunk with no records to add.
 
 ### `fields`
 
@@ -254,7 +263,9 @@ Also accepted: host for host_id, service for service_id, ip_address for ip
 loot find [TEXT…] [--type T]… [--where EXPR]… [--origin tool|ai|you] [--limit N]
 ```
 
-Searches records. Every word in `TEXT` must appear in a record. `--type` and `--where` can repeat, and all of them must match. `--limit` defaults to 50. Each record prints with every field's origin and source file, and its quote when the quote says more than the value. A host also lists its services. [Search records](searching.md) lists the operators and fields.
+If you repeat `--type`, Trove returns records of any of the listed types. Each record must match every `--where` condition and every word in `TEXT`. The default limit is 50 records.
+
+Trove shows each field's origin and source file, and its quote when the quote says more than the value. A host also lists its services. [Search records](searching.md) lists the operators and fields.
 
 ```
 $ loot find --type finding --where title~signing --limit 1
