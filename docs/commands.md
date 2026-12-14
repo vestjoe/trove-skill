@@ -286,7 +286,7 @@ An unknown field or type is an error that lists the valid ones.
 loot note <text|-> [--host ID|IP|name] [--tag T]…
 ```
 
-Stores the text as a file and writes a `note` record with origin `you`, then marks the file for AI extraction. `--host` takes a host id, an IP, or a name that exactly one held host carries. Saving the same text again doesn't create a second note.
+Stores the text as a file and writes a `note` record with origin `you`, then marks the file for AI extraction. `--host` takes a host id, an IP address or a hostname that matches exactly one host in the engagement. Saving the same text again doesn't create a second note.
 
 ```
 $ loot note "check the SQL Server on castelblack" --host 10.10.10.8 --tag todo
