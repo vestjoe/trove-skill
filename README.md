@@ -11,8 +11,8 @@
 
 An agent skill for CTF and security-training environments, for OpenCode and Claude Code. You give it tool output and notes; it keeps them in one engagement directory, turns them into records that cite the exact bytes they came from, and answers questions over those records.
 
-- Parsers read nmap (XML, normal, grepable), masscan (XML, grepable, list, JSON, screen), naabu (JSON, XML, grepable), nuclei (JSONL, JSON export, text), NetExec (its output and its workspace database), Hydra (its `-o` file, JSON and screen), kerbrute (its screen and `-o` file), secretsdump, hashcat/potfile, John the Ripper `--show`, Responder (its session log and Responder.db), kerberoast and AS-REP hashes, user lists, BloodHound (users, groups, computers, memberships), certipy `find` (ADCS weaknesses) and zips of any of these.
-- The agent reads anything else (notes, scratch logs) and proposes records with a quote for each value. Trove drops a value whose quote is not in the file.
+- Parsers read output from nmap, masscan, naabu, nuclei, NetExec, Hydra, kerbrute, secretsdump, hashcat, John the Ripper, Responder, BloodHound and certipy. They also read kerberoast and AS-REP hashes, user lists and zip archives of these files. See [which formats Trove reads](https://vestjoe.github.io/trove-skill/tools/).
+- The agent reads text Trove marks for AI extraction, such as notes and scratch logs. It proposes records with a quote for each value. Trove drops a value if its quote isn't in the file.
 - Every field says who stated it: `tool` (a parser), `ai` (the agent, quote checked) or `you` (a note you wrote).
 
 The skill is named `loot`, and its commands are `/loot-*`. It uses only the Python standard library. Trove is for CTF and training labs on Linux and macOS, and does not support Windows yet. The [documentation](https://vestjoe.github.io/trove-skill/) covers usage, the tools Trove reads and a walkthrough; the design is in [docs/SPEC.md](docs/SPEC.md).

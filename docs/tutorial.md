@@ -8,11 +8,16 @@ From the repository root, set up a working directory:
 mkdir -p ~/trove-walkthrough/scans ~/trove-walkthrough/enum ~/trove-walkthrough/notes
 cp tests/corpus/goad/scans/goad-full.xml ~/trove-walkthrough/scans/
 cp tests/corpus/goad/nxc/nxc-cred-check.txt ~/trove-walkthrough/enum/
+```
+
+If you installed Trove for one project, repeat the [install command](install.md#run-the-installer) with `--project ~/trove-walkthrough`.
+
+Start OpenCode or Claude Code in the working directory. For Claude Code, replace `opencode` with `claude`.
+
+```sh
 cd ~/trove-walkthrough
 opencode
 ```
-
-If you use Claude Code, run `claude` instead of `opencode`.
 
 ## 1. Create the engagement
 
