@@ -12,12 +12,14 @@ cp tests/corpus/goad/nxc/nxc-cred-check.txt ~/trove-walkthrough/enum/
 
 If you installed Trove for one project, repeat the [install command](install.md#run-the-installer) with `--project ~/trove-walkthrough`.
 
-Start OpenCode or Claude Code in the working directory. For Claude Code, replace `opencode` with `claude`.
+Start OpenCode, Claude Code or Codex CLI in the working directory. For Claude Code, replace `opencode` with `claude`. For Codex CLI, use `codex`.
 
 ```sh
 cd ~/trove-walkthrough
 opencode
 ```
+
+In Codex CLI, replace the leading `/` in each chat command with `$`. For example, type `$loot-init demo` in step 1.
 
 ## 1. Create the engagement
 

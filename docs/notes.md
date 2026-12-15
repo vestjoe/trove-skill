@@ -2,6 +2,8 @@
 
 `/loot-note` saves a note with origin `you`. The agent then reads it like any other file and may extract records from it.
 
+In Codex CLI, use `$loot-note` to save notes and `$loot-find` to find them.
+
 ```
 /loot-note "check the SQL Server on castelblack with rickon.stark" --host 192.168.56.22 --tag todo
 ```

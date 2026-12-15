@@ -45,7 +45,7 @@ Start each step with a verb in the imperative. Don't add "please", "you can" or 
 
 | Write | Don't write |
 |---|---|
-| Restart OpenCode or Claude Code. | You should restart OpenCode or Claude Code. |
+| Restart your tool. | You should restart your tool. |
 
 ### Put the condition or goal first
 
@@ -146,7 +146,7 @@ Use one term for one thing, and don't swap in synonyms for variety.
 | AI extraction | AI parsing, AI import |
 | pending | queued, waiting (as a state name) |
 | refused | rejected, skipped |
-| OpenCode or Claude Code | Claude Code or OpenCode, the harness |
+| OpenCode, Claude Code or Codex CLI | the harness |
 
 Some everyday verbs have one meaning in these pages. Use each only in that meaning:
 
@@ -177,7 +177,8 @@ The AI-tell rules in Vale flag "names", "holds", "carries" and "realm" (a field 
 
 ### Code and values
 
-- Put commands the reader runs in fenced code blocks, one command per line. Use `sh` for shell and no language for slash commands and output.
+- Put commands the reader runs in fenced code blocks, one command per line. Use `sh` for shell and no language for chat commands and output.
+- In OpenCode and Claude Code, use `/loot-*`. In Codex CLI, use `$loot-*`. For shared examples, explain the change of prefix before the first example.
 - Use inline code for commands, flags, file names, paths, field names, record ids and literal values: `--where`, `raw/`, `admin_hosts`, `confirmed`.
 - Write placeholders in angle brackets: `<name>`, `<targets>`.
 - Use only the lab hosts, accounts and domains in the fixtures. Never use a real host, credential or client name.

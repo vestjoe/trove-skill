@@ -8,7 +8,7 @@
     curl -LsSf https://astral.sh/uv/install.sh | sh
     ```
 
-- [OpenCode](https://opencode.ai) or [Claude Code](https://claude.com/claude-code).
+- [OpenCode](https://opencode.ai), [Claude Code](https://claude.com/claude-code) or [Codex CLI](https://developers.openai.com/codex/cli/).
 - git, to clone this repository.
 
 ## Run the installer
@@ -26,10 +26,16 @@ cd trove-skill
 | OpenCode | one project | `./install.sh --opencode --project /path/to/project` |
 | Claude Code | all projects | `./install.sh --claude --global` |
 | Claude Code | one project | `./install.sh --claude --project /path/to/project` |
+| Codex CLI | all projects | `./install.sh --codex --global` |
+| Codex CLI | one project | `./install.sh --codex --project /path/to/project` |
 
-The skill goes in a `.claude/skills/loot` directory, which both OpenCode and Claude Code read. The commands go where each tool looks for them. Running the installer again updates an existing install. It refuses to overwrite a `.claude/skills/loot` directory that isn't a Trove install.
+If you use several tools, run the installer once for each. They share one copy of Trove in `.claude/skills/loot` under your home or project directory. The installer refuses to overwrite an unrelated skill there.
 
-Restart OpenCode or Claude Code afterwards so it picks up the new commands.
+For Codex CLI, the installer links `.agents/skills/loot` to that copy and adds five command skills alongside the link. If a link already points to the shared copy, the installer keeps it. If another skill or link occupies one of those paths, the installer stops and names the path.
+
+Choose one scope for Codex CLI. If you install Trove globally and in the same project, Codex can list each skill twice.
+
+To update, repeat the install command for each tool. Restart the tool afterwards.
 
 ## Verify your install
 
@@ -42,12 +48,14 @@ cp -R tests/fixtures ~/loot-demo/fixtures
 
 If you installed Trove for one project, repeat the [install command](#run-the-installer) with `--project ~/loot-demo` for this check.
 
-Start OpenCode or Claude Code in the scratch directory. For Claude Code, replace `opencode` with `claude`.
+Start OpenCode, Claude Code or Codex CLI in the scratch directory. For Claude Code, replace `opencode` with `claude`. For Codex CLI, use `codex`.
 
 ```sh
 cd ~/loot-demo
 opencode
 ```
+
+In Codex CLI, open `/skills` and look for `loot` and the five `loot-*` skills. Enter the commands below in the chat, replacing the initial `/` with `$`. For example, start with `$loot-init demo`.
 
 Run these five commands in order.
 
@@ -79,20 +87,27 @@ When you're done, remove the scratch directory you created for this check.
 
 ## Uninstall
 
-Remove what the installer added:
+For a global install, start in your home directory. For a project install, start in the project directory.
 
-| Tool | Scope | Remove |
-|---|---|---|
-| OpenCode | all projects | `~/.claude/skills/loot` and `~/.config/opencode/commands/loot-*.md` |
-| OpenCode | one project | `DIR/.claude/skills/loot` and `DIR/.opencode/commands/loot-*.md` |
-| Claude Code | all projects | `~/.claude/skills/loot` and `~/.claude/skills/loot-*` |
-| Claude Code | one project | `DIR/.claude/skills/loot` and `DIR/.claude/skills/loot-*` |
+Remove the five commands named `loot-init`, `loot-import`, `loot-find`, `loot-chat` and `loot-note` for the tool you want to uninstall.
 
-For example, for Claude Code on all projects:
+| Tool | What to remove |
+|---|---|
+| OpenCode | The five `.md` files in `.config/opencode/commands/` for a global install or `.opencode/commands/` for a project install |
+| Claude Code | The five command directories in `.claude/skills/` |
+| Codex CLI | The five command directories in `.agents/skills/` |
+
+For Codex CLI, check where the link points.
 
 ```sh
-rm -r ~/.claude/skills/loot ~/.claude/skills/loot-*
+readlink .agents/skills/loot
 ```
 
-Install and uninstall never touch your `<name>.loot/` engagement directories.
+If it points to your shared Trove directory, remove the link.
+
+```sh
+unlink .agents/skills/loot
+```
+
+If no other tool uses this copy, remove `.claude/skills/loot`. Keep your `<name>.loot/` engagement directories.
 

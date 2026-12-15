@@ -1,10 +1,12 @@
 # Troubleshooting
 
-**"no engagement here".** Start OpenCode or Claude Code in the directory that holds `<name>.loot/` or inside `<name>.loot/` itself, or run `/loot-init` first.
+**Codex CLI can't find a command.** Open `/skills` and look for `loot` and the five `loot-*` skills. If they're missing, check the [install scope](install.md#run-the-installer) and restart Codex CLI. In chat, use `$` for Trove commands, for example `$loot-init demo`.
+
+**"no engagement here".** Start your tool in the directory that holds `<name>.loot/` or anywhere inside `<name>.loot/`. To create an engagement, run `/loot-init <name>` or, in Codex CLI, `$loot-init <name>`.
 
 **A file is refused.** Trove stores encrypted zip members, nested zips and files a parser fails on, but doesn't read them. The import report names each one and says why.
 
-**A file is pending AI extraction.** `/loot-import` extracts pending files in the same turn unless you passed `--no-ai`. Ask "extract the pending files" to run it later.
+**A file is pending AI extraction.** Unless you passed `--no-ai`, the agent extracts pending files in the same turn as the import. Ask "extract the pending files" to run it later.
 
 **Values are waiting.** Some records need another file first: a SAM dump needs a scan that names its host, and a certipy weakness needs the CA's host. The input waits, and Trove reads it again after every later import, so import order doesn't change the result. [How Trove works](how-it-works.md) shows a dump that waits for its scan.
 
