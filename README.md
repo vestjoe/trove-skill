@@ -9,17 +9,17 @@
 
 # Trove
 
-An agent skill for CTF and security-training environments, for OpenCode and Claude Code. You give it tool output and notes; it keeps them in one engagement directory, turns them into records that cite the exact bytes they came from, and answers questions over those records.
+Trove is an agent skill for CTF and training labs. It works in OpenCode, Claude Code and Codex CLI. Trove turns tool output and notes into searchable records in one engagement directory. Each value links back to the exact text it came from.
 
 - Parsers read output from nmap, masscan, naabu, nuclei, NetExec, Hydra, kerbrute, secretsdump, hashcat, John the Ripper, Responder, BloodHound and certipy. They also read kerberoast and AS-REP hashes, user lists and zip archives of these files. See [which formats Trove reads](https://vestjoe.github.io/trove-skill/tools/).
 - The agent reads text Trove marks for AI extraction, such as notes and scratch logs. It proposes records with a quote for each value. Trove drops a value if its quote isn't in the file.
 - Every field says who stated it: `tool` (a parser), `ai` (the agent, quote checked) or `you` (a note you wrote).
 
-The skill is named `loot`, and its commands are `/loot-*`. It uses only the Python standard library. Trove is for CTF and training labs on Linux and macOS, and does not support Windows yet. The [documentation](https://vestjoe.github.io/trove-skill/) covers usage, the tools Trove reads and a walkthrough; the design is in [docs/SPEC.md](docs/SPEC.md).
+The skill is named `loot`. Use `/loot-*` in OpenCode or Claude Code and `$loot-*` in Codex CLI. Trove uses only the Python standard library and runs on Linux and macOS. It doesn't support Windows yet. See the [documentation](https://vestjoe.github.io/trove-skill/) and [design](docs/SPEC.md).
 
 ## Example
 
-Import the sample data in `tests/fixtures/`, then run `/loot-find rickon.stark --type credential`. The agent runs the search below and summarises it. Every value carries its origin, its source file and, where it matters, the exact line it came from:
+Import the sample data in `tests/fixtures/`, then run `/loot-find rickon.stark --type credential`. In Codex CLI, start the request with `$loot-find` instead. The agent summarises the search results. Each value shows its origin and source file, and its quote when the quote says more than the value.
 
 ```
 north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+b72c5ada)
@@ -39,7 +39,7 @@ north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+b72
   curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
 
-- [OpenCode](https://opencode.ai) or [Claude Code](https://claude.com/claude-code).
+- [OpenCode](https://opencode.ai), [Claude Code](https://claude.com/claude-code) or [Codex CLI](https://developers.openai.com/codex/cli/).
 - git, to clone this repository.
 
 ## Install
@@ -57,10 +57,12 @@ cd trove-skill
 | OpenCode | one project | `./install.sh --opencode --project /path/to/project` |
 | Claude Code | all projects | `./install.sh --claude --global` |
 | Claude Code | one project | `./install.sh --claude --project /path/to/project` |
+| Codex CLI | all projects | `./install.sh --codex --global` |
+| Codex CLI | one project | `./install.sh --codex --project /path/to/project` |
 
-The skill goes in a `.claude/skills/loot` directory, which both OpenCode and Claude Code read; the commands go where each tool looks for them. Running the installer again updates an existing install. It refuses to overwrite a `.claude/skills/loot` directory that isn't a Trove install.
+All three tools share one copy of `loot` in `.claude/skills/loot`. For Codex CLI, the installer links `.agents/skills/loot` to that copy and adds five command skills. Run the installer again with the same options to update.
 
-Restart OpenCode or Claude Code afterwards so it picks up the new commands.
+Restart your tool. In Codex CLI, type `$loot` to pick a skill or ask a question such as `$loot What does this engagement hold?`
 
 ## Documentation
 

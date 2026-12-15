@@ -1,20 +1,22 @@
 # Commands
 
-The slash commands are what you type in OpenCode or Claude Code. Each one tells the agent to run a verb of the `loot` CLI and report what it printed, and you can run those verbs yourself too.
+In OpenCode or Claude Code, type a slash command. In Codex CLI, type `$` and select the matching skill. Both use the same arguments. The agent runs the `loot` CLI and reports the result.
 
-Start OpenCode or Claude Code inside `<name>.loot/` or in its parent directory. If you have several engagements, tell the agent which one to use. The [CLI options](#the-loot-cli) explain how Trove finds it.
+Start your tool inside `<name>.loot/` or in its parent directory. If you have several engagements, tell the agent which one to use. The [CLI options](#the-loot-cli) explain how Trove finds it.
 
-## Slash commands
+## Commands in chat
 
-| Command | Arguments | Does |
-|---|---|---|
-| [`/loot-init`](#loot-init) | `<name>` | Create `<name>.loot/` here |
-| [`/loot-import`](#loot-import) | `<path\|-> [--tool T] [--realm D] [--no-ai]` | Import files, then extract records from anything no parser read |
-| [`/loot-find`](#loot-find) | words, or `--type` / `--where` | Search records |
-| [`/loot-chat`](#loot-chat) | a question | Answer from the records, with their record ids |
-| [`/loot-note`](#loot-note) | `<text> [--host H] [--tag T]…` | Save a note, then extract records from it |
+| OpenCode or Claude Code | Codex CLI | Arguments | Does |
+|---|---|---|---|
+| [`/loot-init`](#loot-init) | [`$loot-init`](#loot-init) | `<name>` | Create `<name>.loot/` here |
+| [`/loot-import`](#loot-import) | [`$loot-import`](#loot-import) | `<path\|-> [--tool T] [--realm D] [--no-ai]` | Import files and extract records from pending text unless you pass `--no-ai` |
+| [`/loot-find`](#loot-find) | [`$loot-find`](#loot-find) | words, filters or both | Search records |
+| [`/loot-chat`](#loot-chat) | [`$loot-chat`](#loot-chat) | a question | Answer from the records, with their record ids |
+| [`/loot-note`](#loot-note) | [`$loot-note`](#loot-note) | `<text> [--host H] [--tag T]…` | Save a note, then extract records from it |
 
-You don't have to use the commands. The skill also works from plain requests, such as "import scans/full.xml" or "what do I have on 10.10.10.5?". Ask "what does this engagement hold?" to get the number of records of each type and any files still waiting for AI extraction.
+For a plain request in Codex CLI, select `$loot`. For example, `$loot What does this engagement hold?` gives the record counts and any files pending AI extraction. In OpenCode or Claude Code, ask the same question directly.
+
+In the examples below, replace the leading `/` with `$` for Codex CLI.
 
 ### `/loot-init`
 
@@ -72,13 +74,13 @@ Runs [`note`](#note) with the text quoted and `--host` and `--tag` passed as fla
 
 ## The `loot` CLI
 
-The installer writes this command line into each slash command:
+The installer gives each command the path to the shared CLI.
 
 ```sh
 uv run -q --script <skills>/loot/scripts/loot.py [-e ENGAGEMENT] <verb> [options]
 ```
 
-`<skills>` is the `.claude/skills` directory you installed into. The examples below write `loot` for that whole line.
+`<skills>` is the `.claude/skills` directory you installed into. In Codex CLI, the command adds `--no-cache` before `--script` so uv uses a temporary directory. The examples below write `loot` for that whole line.
 
 The CLI accepts these options.
 

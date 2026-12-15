@@ -8,7 +8,7 @@ Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 
 Open an issue with:
 
-- the Trove version (`loot.py --version`), OS, and harness (OpenCode or Claude Code);
+- the Trove version (`loot.py --version`), OS and tool (OpenCode, Claude Code or Codex CLI);
 - the command you ran and what it printed;
 - what you expected instead;
 - for a parser bug, a minimal input file that reproduces it.
@@ -25,7 +25,7 @@ cd trove-skill
 uv run --python 3.11 python -m unittest discover -s tests -t .
 ```
 
-To try a change in OpenCode or Claude Code, install it into a scratch project with `./install.sh --opencode --project DIR` or `./install.sh --claude --project DIR`, then follow [Verify your install](https://vestjoe.github.io/trove-skill/install/#verify-your-install).
+To try a change, install it into a scratch project with `./install.sh --opencode --project DIR`, `./install.sh --claude --project DIR` or `./install.sh --codex --project DIR`. Follow [Verify your install](docs/install.md#verify-your-install). In Codex CLI, check that `/skills` lists `loot` and all five command skills. Use `$loot-*` in place of `/loot-*`.
 
 To build the documentation in `site/`, run `uvx --python 3.11 zensical@0.0.74 build --clean --strict`. To preview it, run `uvx --python 3.11 zensical@0.0.74 serve`.
 

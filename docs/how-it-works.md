@@ -1,8 +1,8 @@
 # How Trove works
 
-Each engagement has its own directory. `/loot-init htb-forest` creates `htb-forest.loot/` in the current directory.
+Each engagement has its own directory. `/loot-init htb-forest` creates `htb-forest.loot/` in the current directory. In Codex CLI, use `$loot-init htb-forest`.
 
-By default, Trove finds the engagement when you start OpenCode or Claude Code in `<name>.loot/` or any of its subdirectories. If you start in the parent directory, Trove looks for a single engagement there. If it finds several, name the one you want in your request ("in the htb-forest engagement…").
+By default, Trove finds the engagement when you start OpenCode, Claude Code or Codex CLI in `<name>.loot/` or any of its subdirectories. If you start in the parent directory, Trove looks for a single engagement there. If it finds several, name the one you want in your request ("in the htb-forest engagement…").
 
 Trove stores every file you import byte for byte under `raw/`, including files nothing could read. Importing the same file twice changes nothing, unless you name a parser with `--tool` the second time. Then Trove reads the stored file with that parser, so a user list you imported without `--tool users` is read once you add it. A file left for the agent that a parser now recognises is also read again.
 

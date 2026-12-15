@@ -13,6 +13,8 @@ The CLI is `scripts/loot.py` in this skill's base directory. Run it with uv:
 uv run -q --script <base directory>/scripts/loot.py <verb> [options]
 ```
 
+In Codex CLI, add `--no-cache` before `--script` so uv uses a temporary directory inside the sandbox.
+
 Below, `loot` means that whole command. Every verb takes `-e <engagement>`, before or after the verb.
 Read the text output; `--json` exists for scripts.
 

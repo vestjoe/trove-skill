@@ -1,6 +1,6 @@
 # Search records
 
-`/loot-find` takes words, filters or both. Every word must appear in a record. The filters are:
+Use `/loot-find` or, in Codex CLI, `$loot-find`. Enter words, filters or both. Every word must appear in a record.
 
 | Filter | Example |
 |---|---|
