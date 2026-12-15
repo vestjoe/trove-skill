@@ -101,6 +101,7 @@ trove-skill/
     SPEC.md              this file; kept off the site
     STYLE.md             the documentation style guide; kept off the site
     brand/               the Trove mark (colour, and cream for dark pages), for the README and the site
+    assets/trove-workflow-*.svg   hand-drawn workflow of the agent and CLI, light and dark
     assets/diagrams/     the diagrams make.py writes, a light and a dark SVG each
     index.md install.md tutorial.md searching.md notes.md troubleshooting.md
     commands.md tools.md how-it-works.md

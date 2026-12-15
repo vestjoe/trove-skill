@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <title>How Trove splits work between the agent and code</title>
+  <defs>
+    <style>
+      .sans { font-family: Inter, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; }
+      .stage { font-size: 30px; font-weight: 700; fill: #8C6A1F; }
+      .diagram-title { font-size: 44px; font-weight: 700; fill: #1A1613; }
+      .role { font-size: 28px; font-weight: 700; }
+      .head { font-size: 38px; font-weight: 700; fill: #1A1613; }
+      .cmd { font-size: 36px; font-weight: 700; fill: #1A1613; }
+      .cmd-wide { font-size: 26px; font-weight: 700; fill: #1A1613; }
+      .sub { font-size: 28px; fill: #6E655C; }
+      .handoff { font-size: 25px; fill: #6E655C; }
+    </style>
+    <marker id="to-code" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1A1613"/></marker>
+    <marker id="to-ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2F7D74"/></marker>
+    <marker id="to-store" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#D9A227"/></marker>
+    <symbol id="chest" viewBox="0 0 16 11" shape-rendering="crispEdges"><rect x="4" y="0" width="8" height="1" fill="#1A1613"/><rect x="2" y="1" width="2" height="1" fill="#1A1613"/><rect x="4" y="1" width="8" height="1" fill="#F2C14E"/><rect x="12" y="1" width="2" height="1" fill="#1A1613"/><rect x="1" y="2" width="2" height="1" fill="#1A1613"/><rect x="3" y="2" width="2" height="1" fill="#F2C14E"/><rect x="5" y="2" width="4" height="1" fill="#FFE9A8"/><rect x="9" y="2" width="4" height="1" fill="#F2C14E"/><rect x="13" y="2" width="2" height="1" fill="#1A1613"/><rect x="1" y="3" width="1" height="1" fill="#1A1613"/><rect x="2" y="3" width="12" height="1" fill="#F2C14E"/><rect x="14" y="3" width="1" height="1" fill="#1A1613"/><rect x="1" y="4" width="14" height="1" fill="#1A1613"/><rect x="1" y="5" width="1" height="1" fill="#1A1613"/><rect x="2" y="5" width="5" height="1" fill="#D9A227"/><rect x="7" y="5" width="2" height="1" fill="#8C6A1F"/><rect x="9" y="5" width="5" height="1" fill="#D9A227"/><rect x="14" y="5" width="1" height="1" fill="#1A1613"/><rect x="1" y="6" width="1" height="1" fill="#1A1613"/><rect x="2" y="6" width="5" height="1" fill="#D9A227"/><rect x="7" y="6" width="2" height="1" fill="#241E19"/><rect x="9" y="6" width="5" height="1" fill="#D9A227"/><rect x="14" y="6" width="1" height="1" fill="#1A1613"/><rect x="1" y="7" width="1" height="1" fill="#1A1613"/><rect x="2" y="7" width="5" height="1" fill="#D9A227"/><rect x="7" y="7" width="2" height="1" fill="#8C6A1F"/><rect x="9" y="7" width="5" height="1" fill="#D9A227"/><rect x="14" y="7" width="1" height="1" fill="#1A1613"/><rect x="1" y="8" width="1" height="1" fill="#1A1613"/><rect x="2" y="8" width="12" height="1" fill="#D9A227"/><rect x="14" y="8" width="1" height="1" fill="#1A1613"/><rect x="1" y="9" width="14" height="1" fill="#1A1613"/><rect x="2" y="10" width="2" height="1" fill="#1A1613"/><rect x="12" y="10" width="2" height="1" fill="#1A1613"/></symbol>
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFDF7"/>
+  <use href="#chest" x="64" y="45" width="100" height="69"/>
+  <text class="sans diagram-title" x="960" y="82" text-anchor="middle">How Trove splits work between the agent and code</text>
+  <text class="sans stage" x="440" y="142" text-anchor="middle">1  IMPORT</text>
+  <text class="sans stage" x="960" y="142" text-anchor="middle">2  EXTRACT</text>
+  <text class="sans stage" x="1480" y="142" text-anchor="middle">3  ANSWER</text>
+
+  <rect x="58" y="168" width="1804" height="250" rx="18" fill="#FFFDF7" stroke="#2F7D74" stroke-width="3"/>
+  <rect x="58" y="168" width="12" height="250" fill="#2F7D74"/>
+  <text class="sans role" x="100" y="213" fill="#2F7D74">AI AGENT</text>
+
+  <rect x="58" y="462" width="1804" height="322" rx="18" fill="#FBF4E2" stroke="#E8DCBC" stroke-width="3"/>
+  <rect x="58" y="462" width="12" height="322" fill="#1A1613"/>
+  <text class="sans role" x="100" y="510" fill="#1A1613">TROVE CODE</text>
+
+  <!-- Handoffs between the agent and CLI. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M440 390 V540" stroke="#1A1613" marker-end="url(#to-code)"/>
+    <path d="M640 560 L750 389" stroke="#2F7D74" marker-end="url(#to-ai)"/>
+    <path d="M960 390 V540" stroke="#1A1613" marker-end="url(#to-code)"/>
+    <path d="M1435 390 V540" stroke="#1A1613" marker-end="url(#to-code)"/>
+    <path d="M1525 540 V390" stroke="#2F7D74" marker-end="url(#to-ai)"/>
+    <path d="M440 705 V840" stroke="#D9A227" marker-end="url(#to-store)"/>
+    <path d="M960 705 V840" stroke="#D9A227" marker-end="url(#to-store)"/>
+    <path d="M1480 845 V715" stroke="#8C6A1F" marker-end="url(#to-code)"/>
+  </g>
+  <rect x="550" y="422" width="215" height="37" rx="9" fill="#FFFDF7" stroke="#E8DCBC" stroke-width="2"/>
+  <text class="sans handoff" x="657" y="449" text-anchor="middle">pending text</text>
+  <rect x="976" y="422" width="242" height="37" rx="9" fill="#FFFDF7" stroke="#E8DCBC" stroke-width="2"/>
+  <text class="mono handoff" x="1097" y="449" text-anchor="middle">loot ingest-ai</text>
+  <rect x="1320" y="422" width="100" height="37" rx="9" fill="#FFFDF7" stroke="#E8DCBC" stroke-width="2"/>
+  <text class="sans handoff" x="1370" y="449" text-anchor="middle">query</text>
+  <rect x="1545" y="422" width="125" height="37" rx="9" fill="#FFFDF7" stroke="#E8DCBC" stroke-width="2"/>
+  <text class="sans handoff" x="1607" y="449" text-anchor="middle">results</text>
+
+  <rect x="240" y="235" width="400" height="155" rx="14" fill="#FBF4E2" stroke="#2F7D74" stroke-width="3"/>
+  <text class="mono cmd" x="440" y="302" text-anchor="middle">loot import</text>
+  <text class="sans sub" x="440" y="349" text-anchor="middle">Send tool output + notes</text>
+
+  <rect x="760" y="235" width="400" height="155" rx="14" fill="#FBF4E2" stroke="#2F7D74" stroke-width="3"/>
+  <text class="mono cmd-wide" x="960" y="302" text-anchor="middle">loot pending → loot raw</text>
+  <text class="sans sub" x="960" y="349" text-anchor="middle">Propose values + quotes</text>
+
+  <rect x="1280" y="235" width="400" height="155" rx="14" fill="#FBF4E2" stroke="#2F7D74" stroke-width="3"/>
+  <text class="mono cmd" x="1480" y="302" text-anchor="middle">loot find</text>
+  <text class="sans sub" x="1480" y="349" text-anchor="middle">Answer with record IDs</text>
+
+  <rect x="240" y="550" width="400" height="155" rx="14" fill="#FFFDF7" stroke="#1A1613" stroke-width="3"/>
+  <text class="sans head" x="440" y="618" text-anchor="middle">Store raw bytes</text>
+  <text class="sans sub" x="440" y="665" text-anchor="middle">Parse known formats</text>
+
+  <rect x="760" y="550" width="400" height="155" rx="14" fill="#FFFDF7" stroke="#1A1613" stroke-width="3"/>
+  <text class="sans head" x="960" y="618" text-anchor="middle">Validate each quote</text>
+  <text class="sans sub" x="960" y="665" text-anchor="middle">Write accepted fields</text>
+
+  <rect x="1280" y="550" width="400" height="155" rx="14" fill="#FFFDF7" stroke="#1A1613" stroke-width="3"/>
+  <text class="sans head" x="1480" y="618" text-anchor="middle">Search records</text>
+  <text class="sans sub" x="1480" y="665" text-anchor="middle">Return sources + quotes</text>
+
+  <rect x="240" y="855" width="1440" height="150" rx="16" fill="#FBF4E2" stroke="#D9A227" stroke-width="4"/>
+  <use href="#chest" x="350" y="889" width="120" height="82"/>
+  <text class="sans head" x="650" y="925">Engagement</text>
+  <text class="mono sub" x="650" y="971">raw/ + records/</text>
+</svg>

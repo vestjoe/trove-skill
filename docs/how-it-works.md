@@ -1,5 +1,10 @@
 # How Trove works
 
+The agent runs the `loot` commands. Trove stores the files, parses known tool output and checks the values the agent proposes from pending text.
+
+![The agent imports tool output and notes, reads pending text and proposes values with quotes. Trove stores raw files, parses known formats, checks those quotes and returns records for the agent's answer.](assets/trove-workflow-light.svg#only-light)
+![The agent imports tool output and notes, reads pending text and proposes values with quotes. Trove stores raw files, parses known formats, checks those quotes and returns records for the agent's answer.](assets/trove-workflow-dark.svg#only-dark)
+
 Each engagement has its own directory. `/loot-init htb-forest` creates `htb-forest.loot/` in the current directory. In Codex CLI, use `$loot-init htb-forest`.
 
 By default, Trove finds the engagement when you start OpenCode, Claude Code or Codex CLI in `<name>.loot/` or any of its subdirectories. If you start in the parent directory, Trove looks for a single engagement there. If it finds several, name the one you want in your request ("in the htb-forest engagement…").
