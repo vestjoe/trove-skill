@@ -115,7 +115,7 @@ A `--log` file opens with the command that ran. When the log has a login line, T
 
 **Records:** each cracked password, joined to the account whose hash it cracks.
 
-**Save:** potfile lines are `hash:password`. Import the potfile before or after the dump that holds the hashes. A crack whose hash Trove doesn't hold yet waits, and joins its account when you import the dump. Other `--outfile-format` choices drop the hash or the password. `--outfile-format 1,3` writes the password as hex, and nothing tells that apart from a password that is itself hex.
+**Save:** potfile lines are `hash:password`; `hash:` means an empty password. Trove marks every matching credential cracked and records `ext.secret_empty` for an empty password. Import the potfile before or after the dump that holds the hashes. A crack whose hash Trove doesn't hold yet waits, and joins its account when you import the dump. Other `--outfile-format` choices drop the hash or the password. `--outfile-format 1,3` writes the password as hex, and nothing tells that apart from a password that is itself hex.
 
 ## John the Ripper
 
