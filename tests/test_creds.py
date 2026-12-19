@@ -1,6 +1,6 @@
 import json
 
-from lootlib import ingest, records
+from lootlib import ingest, rawstore, records
 from tests.helpers import FIXTURES, EngagementCase
 
 
@@ -41,6 +41,48 @@ class Creds(EngagementCase):
         self.assertEqual(svc["prov"]["principal"]["blob"], dump_blob)
         self.assertNotEqual(svc["prov"]["secret"]["blob"], dump_blob)
         self.assertEqual(jdoe["secret"], "Summer2026!")
+        self.assert_citations_hold()
+
+    def test_potfile_empty_and_nonempty_passwords_join_each_matching_account(self):
+        empty = "31d6cfe0d16ae931b73c59d7e0c089c0"
+        full = "64f12cddaa88057e06a81b54e73b949b"
+        lm = "aad3b435b51404eeaad3b435b51404ee"
+        dump = "".join(f"{account}:501:{lm}:{hashed}:::\n" for account, hashed in (
+            ("ALPHA\\Guest", empty), ("BETA\\Guest", empty), ("ALPHA\\svc", full)))
+        ingest.import_data(self.eng, dump.encode(), "synthetic-dump.txt")
+
+        reports = ingest.import_data(self.eng, f"{full}:Password1\n{empty}:\n".encode(), "synthetic.potfile")
+
+        self.assertEqual([r["status"] for r in reports], ["parsed"])
+        self.assertEqual(reports[0]["counts"], {"credential": 3})
+        self.assertEqual(reports[0]["notes"], [])
+        self.assertEqual(len(self.all("credential")), 3)
+        self.assertEqual([m for m in rawstore.manifest(self.eng) if m["ai"] == "pending"], [])
+        for account in ("ALPHA\\Guest", "BETA\\Guest"):
+            guest = self._by(account)
+            self.assertEqual((guest["state"], guest["ext"]["secret_empty"]), ("cracked", True))
+            self.assertNotIn("secret", guest)
+            self.assertNotIn("host_id", guest)
+            self.assertNotIn("hosts", guest)
+        svc = self._by("ALPHA\\svc")
+        self.assertEqual((svc["secret"], svc["state"]), ("Password1", "cracked"))
+        self.assertNotIn("secret_empty", svc["ext"])
+        self.assert_citations_hold()
+
+    def test_unmatched_empty_potfile_line_waits_without_creating_an_account(self):
+        empty = "31d6cfe0d16ae931b73c59d7e0c089c0"
+        early = ingest.import_data(self.eng, f"{empty}:\n".encode(), "empty.potfile")
+        self.assertEqual([r["status"] for r in early], ["parsed"])
+        self.assertIn("match no credential", early[0]["notes"][0])
+        self.assertEqual(self.all("credential"), [])
+        self.assertEqual([m for m in rawstore.manifest(self.eng) if m["ai"] == "pending"], [])
+
+        lm = "aad3b435b51404eeaad3b435b51404ee"
+        later = ingest.import_data(self.eng, f"ALPHA\\Guest:501:{lm}:{empty}:::\n".encode(), "dump.txt")
+        self.assertEqual([r["status"] for r in later], ["parsed", "parsed again"])
+        guest = self._by("ALPHA\\Guest")
+        self.assertEqual((guest["state"], guest["ext"]["secret_empty"]), ("cracked", True))
+        self.assertNotIn("secret", guest)
         self.assert_citations_hold()
 
     def test_an_ntds_dump_splits_domain_from_user_and_keeps_a_real_lm_hash(self):

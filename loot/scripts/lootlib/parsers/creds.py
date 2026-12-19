@@ -19,7 +19,7 @@ NAME = "creds"
 
 DUMP_LINE = re.compile(r"^(?P<principal>(?:(?! {2})[^:\r\n])+):(?P<rid>\d+):(?P<lm>[0-9a-fA-F]{32}):(?P<nt>[0-9a-fA-F]{32}):")
 MACHINE_LINE = re.compile(r"^(?P<principal>[^:\s]+\$):(?P<lm>[0-9a-fA-F]{32}):(?P<nt>[0-9a-fA-F]{32}):::\s*$")
-CRACK_LINE = re.compile(r"^(?P<hash>[0-9a-fA-F]{16,}):(?P<plain>.+)$")
+CRACK_LINE = re.compile(r"^(?P<hash>[0-9a-fA-F]{16,}):(?P<plain>.*)$")
 SECTION = re.compile(r"^\[\*\]\s+(?P<name>\S+)\s*$")
 SERVICE_SECTION = re.compile(r"^_SC_(?P<service>.+)$")
 CLEARTEXT = re.compile(r"^(?P<principal>[^:\s][^:]*):(?P<secret>.+)$")
