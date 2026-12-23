@@ -16,6 +16,7 @@ CHUNK = 12_000
 
 
 def blob_id(data: bytes) -> str:
+    """A content address for deduplication; the original bytes are stored verbatim."""
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 

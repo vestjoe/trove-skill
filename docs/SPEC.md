@@ -160,6 +160,8 @@ Every verb that opens the engagement holds `.lock`: `import`, `ingest-ai`, `note
 - `waiting`: the input named records not yet held and is parsed again after every later import, so import order does not change the result.
 - Importing the same bytes twice is a no-op.
 
+The SHA-256 hashes in blob and record ids identify data for storage and merging. They do not protect passwords or authenticate users. Raw blobs retain every imported byte, and credential records retain plaintext secrets for search. Changing these hashes would change stored ids and their references without protecting the retained values.
+
 **Engagement resolution** (every verb except `init`): `-e <name|path>`, then `LOOT_ENGAGEMENT`, then the current directory or a parent ending in `.loot`, then a single `*.loot` in the current directory. With zero or several candidates the CLI lists them and stops; it never picks. An engagement that is or holds a symbolic link is refused, so a planted link cannot redirect its writes.
 
 ## Records

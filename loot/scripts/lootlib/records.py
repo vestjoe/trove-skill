@@ -42,6 +42,7 @@ DECIDED = ("open", "confirmed", "remediated", "false_positive")
 
 
 def _sha8(text: str) -> str:
+    """A stable id suffix; plaintext secrets remain in their credential records."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
 
