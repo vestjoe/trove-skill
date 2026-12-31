@@ -249,7 +249,7 @@ A text parser reads lines that end at `\n` (or `\r\n`); masscan's screen output 
 
 ## CLI
 
-`uv run -q --script <skill>/scripts/loot.py [-e ENG] <verb> …`. Every verb takes `-e` (before or after the verb; two different values are refused) and `--json`. Human output is short and stable; `--json` is for exact values.
+`uv run -q --script <skill>/scripts/loot.py [-e ENG] <verb> …`. Every verb takes `-e` (before or after the verb; two different values are refused) and `--json`. Human output is short and stable; `--json` is for exact values. Field values longer than 100 characters show their first 60 characters and a `--json has it whole` notice. JSON returns complete records. The agent honors an explicit `--json` request and repeats a search with `--json` when an answer needs a shortened field's complete value. It summarises JSON results in plain language with record ids, source files and quotes.
 
 | Verb | Does |
 |---|---|
@@ -316,7 +316,7 @@ The agent, not the CLI, reads freeform text (`references/extraction.md`): `loot 
 
 `/loot-chat <question>` (`references/chat.md`):
 
-1. For a listed question, run its search and read the text output.
+1. For a listed question, run its search and read the text output by default. Honor an explicit `--json` request. If the answer needs a shortened field's complete value, repeat the same search with `--json`.
 2. Otherwise run `loot fields`, then a few `loot find` calls. Show the commands that ran.
 3. Answer in two labelled parts:
    - **From the data:** statements citing record ids; nothing not in a returned record. Values are copied character for character. If the data doesn't answer it, say what's missing and which import would supply it; the raw files are under `<engagement>.loot/raw/` to grep.
@@ -331,7 +331,7 @@ Each template names the skill, gives the CLI line (`{{LOOT}}`) and passes `$ARGU
 |---|---|---|
 | `/loot-init` | `<name>` | `init`, then how commands find the engagement |
 | `/loot-import` | `<path\|-> [--tool T] [--realm D] [--no-ai]` | `import`, then extraction of anything pending |
-| `/loot-find` | text or `--type/--where` | `find`, then a summary with ids, sources and quotes |
+| `/loot-find` | text or `--type/--where`, optional `--json` | `find`, then a summary with ids, sources and quotes |
 | `/loot-chat` | a question | the chat procedure |
 | `/loot-note` | text `[--host H] [--tag T]…` | `note`, then extraction of the new blob |
 

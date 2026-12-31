@@ -2,6 +2,8 @@
 
 Use `/loot-find` or, in Codex CLI, `$loot-find`. Enter words, filters or both. Every word must appear in a record.
 
+Search output shortens long field values. Add `--json` to let the agent read complete records, including full notes. The agent summarises the results in plain language.
+
 | Filter | Example |
 |---|---|
 | `--type <type>` (repeatable) | `--type credential` |
