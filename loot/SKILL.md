@@ -16,7 +16,10 @@ uv run -q --script <base directory>/scripts/loot.py <verb> [options]
 In Codex CLI, add `--no-cache` before `--script` so uv uses a temporary directory inside the sandbox.
 
 Below, `loot` means that whole command. Every verb takes `-e <engagement>`, before or after the verb.
-Read the text output; `--json` exists for scripts.
+Read text output by default. Honor an explicit `--json` request. If a field
+needed for the answer is shortened (`--json has it whole`), repeat the same
+search with `--json` to read the complete value. Summarise JSON results in
+plain language with record ids, source files and quotes.
 
 ## Which engagement
 

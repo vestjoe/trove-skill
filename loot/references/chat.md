@@ -7,7 +7,9 @@ Use this when the user asks what an engagement holds ("which hosts run SMB?",
 
 1. Find the question below and run its one search. A host can be named by IP
    or by hostname (`dc01`). Read the text output: it gives each value with
-   its source and quote, ready to cite. Don't add `--json`; it is for scripts.
+   its source and quote, ready to cite. Honor an explicit `--json` request.
+   When a shortened field is needed for the answer, repeat the same search
+   with `--json` and read the complete value.
 2. If that output answers the question, answer. Don't run more searches to
    double-check: the search already returns everything linked.
 3. Only for a question not listed: run `loot fields` once for the types,
