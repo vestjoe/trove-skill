@@ -29,6 +29,18 @@ Also read: [user lists](#user-lists) with `--tool users`, and [zip archives](#zi
 
 **Records:** hosts and services.
 
+XML also keeps NSE results on the host or service in `ext.nmap_scripts`. Each result keeps the script ID, output and ordered structured content. Prescript and postscript results are scan notes tagged `nmap` and `nse`, with no host link.
+
+Search by script ID, decoded attribute values or text. NSE searches exclude the raw XML passages and their reference metadata. Text inspection shows each script's ID, scope and source, followed by its output and structured content. Add `--json` to read complete results and their original XML passages. Later scans retain separate observations. Trove records script output as reported evidence and does not turn it into findings, severity ratings or credentials.
+
+For XML imported before NSE support, force a re-import of the original file:
+
+```sh
+loot import scans/<name>.xml --tool nmap
+```
+
+Ordinary repeat imports keep their cached results. The forced import adds NSE evidence to existing records and reuses the stored XML. Repeating it does not duplicate results.
+
 **Save:** `-oA` writes all three. Import the `.xml`.
 
 ## masscan

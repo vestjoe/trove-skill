@@ -59,7 +59,7 @@ Use this when the user asks what an engagement holds ("which hosts run SMB?",
 - A finding's `suggested_status` is the extraction's recommendation, and its
   quote is why. When the user decides, run `loot set <finding-id>
   status=<value>`; say that the decision is theirs, not the data's.
-- Q5: notes carry the tags the user gave them; with no tag, search
+- Q5: operator notes carry the tags the user gave them; with no tag, search
   `--type note` and read the text.
 
 ## Answer shape

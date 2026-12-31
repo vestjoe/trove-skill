@@ -53,7 +53,7 @@ The agent reads what parsers can't: notes, scratch logs and output from tools Tr
 ![A parser reads the nmap line for port 80 on castelblack and makes a service record with origin tool. The agent reads the walkthrough's note and proposes records. Trove keeps a finding and a share with origin ai and drops a description whose quote isn't in the note.](assets/diagrams/parser-agent-light.svg#only-light)
 ![A parser reads the nmap line for port 80 on castelblack and makes a service record with origin tool. The agent reads the walkthrough's note and proposes records. Trove keeps a finding and a share with origin ai and drops a description whose quote isn't in the note.](assets/diagrams/parser-agent-dark.svg#only-dark)
 
-Each value may quote its own line. A password can quote the `user:password` pair while its domain quotes the heading above the list. When a value is dropped, the agent may send that part of the file once more with a better quote. It never saves a dropped value as a note: a note holds only your own words.
+Each value may quote its own line. A password can quote the `user:password` pair while its domain quotes the heading above the list. When a value is dropped, the agent may send that part of the file once more with a better quote. It never saves a dropped value through `loot note`, which is only for your own words.
 
 Trove builds the id of a finding the agent proposed from the passage its title quotes and from its host, not from the title. When the agent proposes that finding again with the same passage and a new title, Trove updates the title on the finding it already has.
 

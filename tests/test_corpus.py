@@ -106,10 +106,13 @@ class GoadEngagement(EngagementCase):
         self.assertRegex(text, r"(?i)host:192\.168\.56\.22 \(castelblack[^)]*\)")
         self.assertRegex(text, rf"(?i)host:{re.escape(BRAAVOS)} \(braavos[^)]*\)")
 
-    def test_a_protocol_word_finds_its_services_by_scan_name_and_port(self):
+    def test_a_protocol_word_finds_its_services_and_matching_nse_content(self):
         smb = {r["id"] for r in self.found("smb", "--type", "service")}
+        # These ssl-cert PEM values contain the substring "smb", ignoring case.
+        certificates = {f"service:192.168.56.{h}-tcp-{p}" for h, p in ((12, 3389), (22, 1433),
+                                                                 (22, 49792), (23, 3389))}
         self.assertEqual(smb, {f"service:192.168.56.{h}-tcp-{p}" for h in (10, 11, 12, 22, 23) for p in (139, 445)}
-                         | {f"service:{JUMPBOX}-tcp-445"})
+                         | {f"service:{JUMPBOX}-tcp-445"} | certificates)
         self.assertIn(f"service:{BRAAVOS}-tcp-3389", {r["id"] for r in self.found("rdp")})
 
     def test_the_import_summary_is_what_the_engagement_holds(self):

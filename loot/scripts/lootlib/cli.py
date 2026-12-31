@@ -110,10 +110,10 @@ def cmd_fields(args: argparse.Namespace) -> None:
                                   "aliases": find.ALIASES, "origins": ORIGINS_HELP})
 
 
-def _cited(refs: list[dict[str, Any]], shown: str) -> str:
-    """Where a value came from, with the quote when it says more than the value."""
+def _cited(refs: list[dict[str, Any]], shown: str | None = None) -> str:
+    """Source labels, plus a differing raw quote when a display value is supplied."""
     cites = dict.fromkeys(f"{r['origin']}, {r.get('source', r['blob'][:15])}" for r in refs)
-    quotes = [r["quote"] for r in refs if r["quote"] != shown]
+    quotes = [r["quote"] for r in refs if shown is not None and r["quote"] != shown]
     return f"[{'; '.join(cites)}" + (f', quote "{quotes[0][:120]}"]' if quotes else "]")
 
 
@@ -148,8 +148,19 @@ def _field_lines(rec: dict[str, Any], names: dict[str, str] | None = None) -> li
         refs = ref if isinstance(ref, list) else [ref]
         shown = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
         lines.append(f"  {name:<11} {_clipped(_named(shown, names))}   {_cited(refs, shown)}")
-    if rec.get("ext"):
-        lines.append("  ext         " + ", ".join(f"{k}={v}" for k, v in rec["ext"].items()))
+    ext = {k: v for k, v in rec.get("ext", {}).items() if k != "nmap_scripts"}
+    if ext:
+        lines.append("  ext         " + ", ".join(f"{k}={_clipped(v)}" for k, v in ext.items()))
+    for observation in rec.get("ext", {}).get("nmap_scripts", []):
+        script = observation["script"]
+        attrs = script["attrs"]
+        script_id = attrs.get("id", "(no id)") or "(empty id)"
+        lines.append(f"  {'nse':<11} {_clipped(script_id)} ({observation['scope']})   "
+                     f"{_cited([observation['evidence']])}")
+        if "output" in attrs:
+            lines.append(f"    {'output':<9} {_clipped(attrs['output']) if attrs['output'] else '(empty)'}")
+        if script["content"]:
+            lines.append(f"    {'content':<9} {_clipped(script['content'])}")
     return lines
 
 

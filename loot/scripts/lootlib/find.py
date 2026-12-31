@@ -113,12 +113,25 @@ def _named_hosts(cond: Cond, all_records: dict[str, dict[str, Any]]) -> Cond:
     return Cond(cond.field, cond.op, ",".join(ids))
 
 
+def _xml_values(node: dict[str, Any]) -> list[str]:
+    """Decoded attribute values and text in an NSE tree, without wrapper keys or tag names."""
+    values = list(node["attrs"].values())
+    for part in node["content"]:
+        values.extend([part] if isinstance(part, str) else _xml_values(part))
+    return values
+
+
 def _text_of(rec: dict[str, Any]) -> str:
     parts = [rec["id"]] + [str(v) for f in records.TYPES[rec["type"]] for v in _values(rec, f)]
     if rec["type"] == "service":
         parts += [word for word, (names, ports) in PROTOCOLS.items()
                   if str(rec.get("name", "")).lower() in names or rec.get("port") in ports]
-    parts += [f"{k} {v}" for k, v in rec.get("ext", {}).items()]
+    for key, value in rec.get("ext", {}).items():
+        if key == "nmap_scripts":
+            for observation in value:
+                parts.extend(_xml_values(observation["script"]))
+        else:
+            parts.append(f"{key} {value}")
     return " ".join(parts).lower()
 
 
