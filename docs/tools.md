@@ -10,6 +10,7 @@ How you save a tool's output changes what Trove can read. Each section below giv
 | [nuclei](#nuclei) | `nuclei -l targets.txt -j -o scans/<name>.jsonl` | the `.jsonl` |
 | [NetExec](#netexec) | set `log_mode = True` in `~/.nxc/nxc.conf` once, or add `--log nxc/<what>.log` to one run | `~/.nxc/logs/`, or the `.log` |
 | [NetExec database](#netexec-database) | make a workspace per engagement first: `nxcdb`, then `workspace create <name>` | `~/.nxc/workspaces/<name>/` |
+| [Metasploit](#metasploit) | `creds -o creds.csv` in msfconsole | the `.csv` |
 | [secretsdump](#secretsdump) | `secretsdump.py '<domain>/<user>:<pass>@<ip>' \| tee dumps/secretsdump-<ip>.txt` | the `.txt` |
 | [GetUserSPNs, GetNPUsers](#getuserspns-and-getnpusers) | `GetUserSPNs.py -request -dc-ip <ip> <domain>/<user>:<pass> \| tee roast/spns-<domain>.txt` | the `.txt` |
 | [hashcat](#hashcat) | crack with the potfile on (the default), or `--potfile-path loot.pot` | the potfile |
@@ -92,6 +93,20 @@ A `--log` file opens with the command that ran. When the log has a login line, T
 **Save:** make a workspace per engagement. NetExec puts every run in the `default` workspace unless you make another, so a `default` database can hold hosts and passwords from earlier labs. The per-/24 count shows that.
 
 **Not read:** The database holds no `--lsa` secrets. Import the logs for those. `ldap.db` and `ssh.db` are not read. NetExec writes a login row before it learns of a guest fallback, so only the screen's `(Guest)` tells them apart. Import the logs as well.
+
+## Metasploit
+
+**Reads:** msfconsole's `creds -o` CSV export. Trove recognises the column headers, so the filename needs no particular extension.
+
+**Records:** `Password` rows become credentials with a plaintext secret. `NTLM hash` rows keep the NT hash. A genuine LM value makes a separate credential. The empty LM placeholder makes none. Trove keeps the realm and account from `realm` and `public`.
+
+The `origin` address gives the host the credential came from. Trove keeps `host` and `service` as export metadata. These rows give no login result. Credentials start as `found`, with no `hosts` or `admin_hosts`. Existing confirmed logins keep their state and links.
+
+Trove also keeps the database id, private type, JtR format and `cracked_password` in export metadata. Later non-empty metadata replaces earlier values. The `host_id` lists combine. The `cracked_password` column doesn't change the credential's secret or state.
+
+**Save:** run `creds -o creds.csv` in msfconsole, then import the CSV with `/loot-import`. The export can replace whitespace in values; Trove keeps the values as exported.
+
+**Not read:** rows with no account or no secret, other private types and malformed NT hashes. The import report names the reason, and Trove keeps every row in the original CSV. A malformed CSV quote refuses the file. The screen table, `.jtr` and `.hcat` exports aren't this format.
 
 ## secretsdump
 

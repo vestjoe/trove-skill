@@ -12,6 +12,7 @@ save output, or when a file of a tool Trove reads went to AI extraction whole.
 | nuclei | `nuclei -l targets.txt -j -o scans/<name>.jsonl` | the `.jsonl` |
 | NetExec | set `log_mode = True` in `~/.nxc/nxc.conf` once, or add `--log nxc/<what>.log` to one run | `~/.nxc/logs/`, or the `.log` |
 | NetExec database | make a workspace per engagement first: `nxcdb`, then `workspace create <name>` | `~/.nxc/workspaces/<name>/` |
+| Metasploit | `creds -o creds.csv` in msfconsole | the `.csv` |
 | secretsdump | `secretsdump.py '<domain>/<user>:<pass>@<ip>' \| tee dumps/secretsdump-<ip>.txt` | the `.txt` |
 | GetUserSPNs, GetNPUsers | `GetUserSPNs.py -request -dc-ip <ip> <domain>/<user>:<pass> \| tee roast/spns-<domain>.txt` | the `.txt` |
 | hashcat | crack with the potfile on (the default), or `--potfile-path loot.pot` | the potfile, before or after the dump that holds the hashes |
@@ -91,6 +92,14 @@ Why these, and what to avoid:
   screen saved with `tee` keeps it. A
   `userenum` line with `KDC_ERR_KEY_EXPIRED` is an account whose password has
   expired.
+- **Metasploit**: `creds -o creds.csv` exports the credential database. Trove
+  recognises the CSV headers and reads `Password` and `NTLM hash` rows. The
+  origin address links the credential to the host it came from; `host` and
+  `service` stay in export metadata. A database row proves no successful
+  authentication. Other private types, blank accounts or secrets and malformed
+  hashes are reported and kept in the original CSV. `cracked_password` stays in
+  metadata and doesn't change the credential's secret or state. Metasploit's
+  CSV exporter can replace whitespace in values; Trove keeps what it exports.
 - **secretsdump** has no save option that records the target, so save the
   screen, with or without `-outputfile`: its `.ntds` file holds the same
   accounts with no domain or host, and its SAM and LSA files lose the sections

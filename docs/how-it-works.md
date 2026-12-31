@@ -13,6 +13,10 @@ Trove stores every file you import byte for byte under `raw/`, including files n
 
 Trove builds records from those files. A record is a host, service, credential, principal, group, share, finding, note or relationship (such as a group membership). Records from different files merge: a host from an nmap scan and the same host from NetExec output are one record that lists both files as sources.
 
+A plaintext password equal to a hash string stays separate from that hash's credential. A password and its matching NT hash still join one credential.
+
+Plaintext credentials without an NT hash have `plain-` before the final 8 hexadecimal characters of their ids. Older plaintext records gain that marker on the next write. Search again for the current id before using an id you saved earlier.
+
 ![An nmap XML line and a NetExec line both describe 192.168.56.22. Trove stores both files under raw/ and makes one host record, castelblack, whose hostnames come from both files.](assets/diagrams/merge-light.svg#only-light)
 ![An nmap XML line and a NetExec line both describe 192.168.56.22. Trove stores both files under raw/ and makes one host record, castelblack, whose hostnames come from both files.](assets/diagrams/merge-dark.svg#only-dark)
 

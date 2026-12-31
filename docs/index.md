@@ -16,7 +16,7 @@ The skill is named `loot`. Use `/loot-*` in OpenCode or Claude Code and `$loot-*
 Import the sample data in `tests/fixtures/`, then run `/loot-find rickon.stark --type credential`. In Codex CLI, start the request with `$loot-find` instead. The agent summarises the search results. Each value shows its origin and source file, and its quote when the quote says more than the value.
 
 ```
-north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+b72c5ada)
+north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+plain-b72c5ada)
   principal   rickon.stark   [tool, fixtures/netexec/nxc-spray.txt]
   realm       north.acme.local   [tool, fixtures/netexec/nxc-spray.txt]
   secret      Winter2022   [tool, fixtures/netexec/nxc-spray.txt]

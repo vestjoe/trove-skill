@@ -1,14 +1,14 @@
 from lootlib import find, ingest, notes, records
 from tests.helpers import FIXTURES, EngagementCase
 
-RICKON = "credential:north.acme.local\\rickon.stark+b72c5ada"
-SVC_BACKUP = "credential:acme\\svc_backup+0152f3fd"
-ADMIN = "credential:essos.local\\administrator+e6686054"
+RICKON = "credential:north.acme.local\\rickon.stark+plain-b72c5ada"
+SVC_BACKUP = "credential:acme\\svc_backup+plain-0152f3fd"
+ADMIN = "credential:essos.local\\administrator+plain-e6686054"
 LAB_ADMIN = "credential:lab-01.local\\administrator+faf6add1"
 LAB_BACKUP = "credential:lab-01.local\\backup.ops+d2b7d52f"
-JOJEN = "credential:north.sevenkingdoms.local\\jojen.reed+7d6f81c1"
-GOADMIN = "credential:north.sevenkingdoms.local\\goadmin+80d3c1bb"
-HYDRA = {"credential:davos.seaworth+0fa0743c", "credential:gendry+63a60252", "credential:brienne.tarth+7c54a91f"}
+JOJEN = "credential:north.sevenkingdoms.local\\jojen.reed+plain-7d6f81c1"
+GOADMIN = "credential:north.sevenkingdoms.local\\goadmin+plain-80d3c1bb"
+HYDRA = {"credential:davos.seaworth+plain-0fa0743c", "credential:gendry+plain-63a60252", "credential:brienne.tarth+plain-7c54a91f"}
 
 
 class OperatorQuestions(EngagementCase):
