@@ -1,4 +1,4 @@
-"""nmap ``-oX`` XML (and masscan and naabu, which write the same schema) to hosts and services.
+"""nmap ``-oX`` XML (also masscan and naabu) to hosts, services and reported NSE evidence.
 
 An attribute nmap did not emit is a field that is not set: no defaults, no guesses.
 masscan writes each banner as its own ``<host>``; its ``<service name>`` is the banner's type.
@@ -42,7 +42,29 @@ def parse(raw: Input) -> list[dict[str, Any]]:
             else:
                 services[records.make_id(rec)] = rec
                 out.append(rec)
+    for container in root.children:
+        if container.tag in ("prescript", "postscript") and container.all("script"):
+            note = records.new("note")
+            ref = cite(raw.blob, raw.data, container.start, container.end, TOOL, raw.source)
+            records.set_field(note, "text", f"Nmap NSE {container.tag} results from {raw.blob}", ref)
+            records.set_field(note, "tags", ["nmap", "nse"], [ref, ref])
+            _scripts(container, container.tag, note, raw)
+            out.append(note)
     return out
+
+
+def _xml_content(element: XmlElement) -> dict[str, Any]:
+    return {"tag": element.tag, "attrs": element.attrs,
+            "content": [part if isinstance(part, str) else _xml_content(part) for part in element.content]}
+
+
+def _scripts(container: XmlElement, scope: str, rec: dict[str, Any], raw: Input) -> None:
+    """Keep each script as an ordered XML tree and a reference to its entire original element."""
+    for script in container.all("script"):
+        records.add_to_ext_list(rec, "nmap_scripts", {
+            "scope": scope, "script": _xml_content(script),
+            "evidence": cite(raw.blob, raw.data, script.start, script.end, TOOL, raw.source),
+        })
 
 
 def _add_banners(held: dict[str, Any], rec: dict[str, Any]) -> None:
@@ -51,6 +73,8 @@ def _add_banners(held: dict[str, Any], rec: dict[str, Any]) -> None:
         records.set_field(held, "banner", rec["banner"], rec["prov"]["banner"])
     for banner in rec["ext"].get("banners", []):
         records.add_to_ext_list(held, "banners", banner)
+    for script in rec["ext"].get("nmap_scripts", []):
+        records.add_to_ext_list(held, "nmap_scripts", script)
 
 
 def _citer(raw: Input):
@@ -98,6 +122,9 @@ def _host(host_el: XmlElement, raw: Input, masscan: bool) -> list[dict[str, Any]
             host["ext"]["mac_vendor"] = mac.attrs["vendor"]
 
     out = [host]
+    hostscript = host_el.find("hostscript")
+    if hostscript is not None:
+        _scripts(hostscript, "host", host, raw)
     ports = host_el.find("ports")
     for port_el in ports.all("port") if ports is not None else []:
         out.append(_service(port_el, host, ip_ref, raw, masscan))
@@ -134,4 +161,5 @@ def _service(port_el: XmlElement, host: dict[str, Any], ip_ref: dict[str, Any], 
         for extra in ("extrainfo", "method", "conf", "ostype", "tunnel"):
             if service_el.get(extra):
                 svc["ext"][extra] = service_el.attrs[extra]
+    _scripts(port_el, "port", svc, raw)
     return svc

@@ -205,6 +205,16 @@ def merge(old: dict[str, Any], new_rec: dict[str, Any]) -> bool:
             old[name], old["prov"][name] = value, cite
             changed = True
     for key, value in new_rec.get("ext", {}).items():
+        if key == "nmap_scripts":
+            held_scripts = old["ext"].setdefault(key, [])
+            seen = {(s["evidence"]["blob"], tuple(s["evidence"]["span"])) for s in held_scripts}
+            for script in value:
+                position = (script["evidence"]["blob"], tuple(script["evidence"]["span"]))
+                if position not in seen:
+                    held_scripts.append(script)
+                    seen.add(position)
+                    changed = True
+            continue
         if old["ext"].get(key) != value:
             old["ext"][key] = value
             changed = True

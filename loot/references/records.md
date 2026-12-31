@@ -46,7 +46,21 @@ principals and groups are lower case.
 - **Group membership** is a `relationship`: `src_id` is the member,
   `dst_id` the group.
 - `ext` holds other things a parser saw (for example `os_accuracy`). It is
-  searchable as free text but has no citation.
+  searchable as free text and normally has no citation. Nmap XML keeps NSE
+  observations in `ext.nmap_scripts` on their host or service. Run-level
+  `prescript` and `postscript` results use notes tagged `nmap` and `nse`, with
+  no host link. Each observation has a `scope`, a decoded `script` tree and an
+  `evidence` citation to the whole original script element (origin `tool`).
+  Tree nodes have `tag`, `attrs` and ordered `content` (text strings or child
+  nodes), preserving nesting, repeated keys and unnamed elements. Later scans
+  add observations; re-reading identical input adds none. Use `--json` for
+  complete trees and evidence. Script results do not create findings or credentials.
+  Text inspection shows each script's id, scope and own source, with separate
+  output and content lines. Searches use decoded attribute values and text,
+  excluding raw XML quotes, provenance and tree wrapper names.
+  To add NSE evidence to XML imported before NSE support, run
+  `loot import <file> --tool nmap`. Ordinary repeat imports are cached. The
+  forced import reuses the stored blob and merges results without duplicates.
 
 ## Citations and origins
 

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- Synthetic NSE preservation cases, not a captured scan. -->
+<nmaprun scanner="nmap" version="7.95" args="nmap synthetic NSE fixture" start="1760000000">
+<prescript>
+<script id="scope-check" output="Run &lt;ready&gt; &amp; café"/>
+<script id="pre-structure" output=""><table><elem key="ready">yes</elem></table></script>
+</prescript>
+<host>
+<status state="up"/>
+<address addr="192.0.2.160" addrtype="ipv4"/>
+<hostnames><hostname name="nse.lab.test" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Lab server" version="1.2" extrainfo="synthetic"/>
+<script id="http-title" output="A synthetic portal"/>
+<script id="future-unfamiliar-script" output="First &lt;line&gt; &amp; café ☃&#10;second&#9;&quot;quoted&quot;"><table key="outer"><elem key="same">first &amp; one</elem><elem key="same">second</elem><table><elem>未命名</elem><elem key=""/><table key="nested"><elem key="empty"></elem></table></table></table><elem>start &amp; <![CDATA[<raw>]]> tail</elem></script>
+</port>
+<port protocol="udp" portid="80"><state state="open|filtered"/><service name="http"/>
+<script id="future-unfamiliar-script" output="UDP observation"/>
+</port>
+</ports>
+<os><osmatch name="Synthetic OS" accuracy="98"/></os>
+<hostscript>
+<script id="host-meta"><table key="names"><elem>one</elem><elem>two</elem></table></script>
+<script id="empty-result" output=""/>
+<script id="no-output"><elem key="empty"/></script>
+</hostscript>
+</host>
+<host>
+<status state="up"/><address addr="192.0.2.161" addrtype="ipv4"/>
+<ports><port protocol="tcp" portid="80"><state state="closed"/>
+<script id="http-title" output="A synthetic portal"/>
+</port></ports>
+<hostscript><script id="host-meta" output="other host"/></hostscript>
+</host>
+<postscript><script id="scope-check" output="Run complete&#10;No host association"><elem key="summary">2 hosts</elem></script></postscript>
+<runstats><finished time="1760000001"/><hosts up="2" down="0" total="2"/></runstats>
+</nmaprun>

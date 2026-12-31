@@ -9,8 +9,8 @@ from lootlib import ingest, rawstore, records
 from tests.helpers import FIXTURES, EngagementCase
 from tests.test_cli import Cli
 
-ALL_FIXTURES = {"credential": 89, "finding": 36, "group": 153, "host": 39, "principal": 45,
-                "relationship": 83, "service": 76, "share": 6}
+ALL_FIXTURES = {"credential": 89, "finding": 36, "group": 153, "host": 41, "principal": 45,
+                "relationship": 83, "service": 79, "share": 6, "note": 2}
 
 
 class Directory(EngagementCase):

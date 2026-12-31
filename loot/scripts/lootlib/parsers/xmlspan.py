@@ -25,13 +25,15 @@ class XmlSpanError(LootError):
 
 @dataclass
 class XmlElement:
-    """One element, and where its start tag sits in the raw bytes."""
+    """One element's decoded attributes and ordered content, with its raw byte boundaries."""
 
     tag: str
     attrs: dict[str, str]
     start: int
     tag_end: int
     children: list["XmlElement"] = field(default_factory=list)
+    content: list["str | XmlElement"] = field(default_factory=list)
+    end: int = 0
 
     def find(self, tag: str) -> "XmlElement | None":
         return next((child for child in self.children if child.tag == tag), None)
@@ -102,16 +104,28 @@ def parse(data: bytes) -> XmlElement:
         element = XmlElement(tag=tag, attrs=dict(attrs), start=at, tag_end=_tag_end(data, at))
         if stack:
             stack[-1].children.append(element)
+            stack[-1].content.append(element)
         else:
             root = element
         stack.append(element)
 
     def end(_tag: str) -> None:
         if stack:
-            stack.pop()
+            element = stack.pop()
+            element.end = (element.tag_end if data[element.tag_end - 2:element.tag_end] == b"/>"
+                           else _tag_end(data, parser.CurrentByteIndex))
+
+    def text(value: str) -> None:
+        if stack:
+            content = stack[-1].content
+            if content and isinstance(content[-1], str):
+                content[-1] += value
+            else:
+                content.append(value)
 
     parser.StartElementHandler = start
     parser.EndElementHandler = end
+    parser.CharacterDataHandler = text
     try:
         parser.Parse(data, True)
     except expat.ExpatError as err:
