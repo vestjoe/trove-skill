@@ -1,0 +1,5 @@
+id,host,origin,service,public,private,realm,private_type,JtR Format,cracked_password
+"1","192.0.2.120","192.0.2.121","445/tcp (smb)","rhaena","Dragon, ""fire"" 🔥","dragonpit.lab.test","Password","",""
+"2","192.0.2.120","192.0.2.122","445/tcp (smb)","baela","AAD3B435B51404EEAAD3B435B51404EE:8846F7EAEE8FB117AD06BDD830B7586C","dragonpit.lab.test","NTLM hash","nt","password"
+"3","","192.0.2.121","","daemon","E52CAC67419A9A224A3B108F3FA6CB6D:8846F7EAEE8FB117AD06BDD830B7586C","dragonpit.lab.test","NTLM hash","",""
+"4","","","","guest","AAD3B435B51404EEAAD3B435B51404EE:31D6CFE0D16AE931B73C59D7E0C089C0","dragonpit.lab.test","NTLM hash","",""

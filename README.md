@@ -11,7 +11,7 @@
 
 Trove is an agent skill for CTF and training labs. It works in OpenCode, Claude Code and Codex CLI. Trove turns tool output and notes into searchable records in one engagement directory. Each value links back to the exact text it came from.
 
-- Parsers read output from nmap, masscan, naabu, nuclei, NetExec, Hydra, kerbrute, secretsdump, hashcat, John the Ripper, Responder, BloodHound and certipy. They also read kerberoast and AS-REP hashes, user lists and zip archives of these files. See [which formats Trove reads](https://vestjoe.github.io/trove-skill/tools/).
+- Parsers read output from nmap, masscan, naabu, nuclei, NetExec, Metasploit, Hydra, kerbrute, secretsdump, hashcat, John the Ripper, Responder, BloodHound and certipy. They also read kerberoast and AS-REP hashes, user lists and zip archives of these files. See [which formats Trove reads](https://vestjoe.github.io/trove-skill/tools/).
 - The agent reads text Trove marks for AI extraction, such as notes and scratch logs. It proposes records with a quote for each value. Trove drops a value if its quote isn't in the file.
 - Every field says who stated it: `tool` (a parser), `ai` (the agent, quote checked) or `you` (a note you wrote).
 
@@ -22,7 +22,7 @@ The skill is named `loot`. Use `/loot-*` in OpenCode or Claude Code and `$loot-*
 Import the sample data in `tests/fixtures/`, then run `/loot-find rickon.stark --type credential`. In Codex CLI, start the request with `$loot-find` instead. The agent summarises the search results. Each value shows its origin and source file, and its quote when the quote says more than the value.
 
 ```
-north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+b72c5ada)
+north.acme.local\rickon.stark   (id credential:north.acme.local\rickon.stark+plain-b72c5ada)
   principal   rickon.stark   [tool, fixtures/netexec/nxc-spray.txt]
   realm       north.acme.local   [tool, fixtures/netexec/nxc-spray.txt]
   secret      Winter2022   [tool, fixtures/netexec/nxc-spray.txt]

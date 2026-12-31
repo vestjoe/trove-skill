@@ -137,11 +137,11 @@ The report lists each file with its parser and the records it touched. Then it g
 
 ```
 $ loot import fixtures --no-ai
-Imported into demo: 110 input(s)
+Imported into demo: 112 input(s)
 ...
   fixtures/users/user-list.txt  173 bytes  pending AI extraction
-This import: 520 new record(s), 130 updated
-demo now holds: 82 credential, 36 finding, 153 group, 39 host, 45 principal, 83 relationship, 76 service, 6 share
+This import: 527 new record(s), 130 updated
+demo now holds: 89 credential, 36 finding, 153 group, 39 host, 45 principal, 83 relationship, 76 service, 6 share
 Refused (3):
   fixtures/archive/mixed.zip/locked.txt: encrypted; Trove holds no password for it
   fixtures/archive/nested.zip/scans.zip: an archive inside an archive; stored, not opened
@@ -152,7 +152,7 @@ Pending AI extraction (10):
 Left for AI extraction later (--no-ai).
 ```
 
-`--tool` forces a parser for text input: `nmap`, `nmap-text`, `naabu`, `masscan`, `nuclei`, `hydra`, `kerbrute`, `netexec`, `creds`, `users`, `bloodhound` or `certipy`. An unknown name is an error that lists the known parsers. A NetExec or Responder database needs no `--tool`, because Trove recognises the database and picks its reader.
+`--tool` forces a parser for text input: `nmap`, `nmap-text`, `naabu`, `masscan`, `nuclei`, `hydra`, `kerbrute`, `netexec`, `metasploit`, `creds`, `users`, `bloodhound` or `certipy`. An unknown name is an error that lists the known parsers. A NetExec or Responder database needs no `--tool`, because Trove recognises the database and picks its reader.
 
 `--realm <domain>` names the domain of a user list or of Hydra's logins. Trove gives it to every name with no domain of its own and shows it as `[you, --realm]`. Trove refuses `--realm` without `--tool users` or `--tool hydra`.
 

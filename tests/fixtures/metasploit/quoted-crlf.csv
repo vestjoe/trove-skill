@@ -1,0 +1,8 @@
+id,host,origin,service,public,private,realm,private_type,JtR Format,cracked_password
+"5","2001:db8::120","2001:db8::121","22/tcp (ssh)","Rhaenýs, ""queen""","päss, ""龍"" 🔑","dragonpit.lab.test","Password","",""
+"6","","","","without.realm","spaces stay","","Password","",""
+"7","","","","no.secret","","dragonpit.lab.test","Password","",""
+"8","","","","","secret","dragonpit.lab.test","Password","",""
+"9","","","","key.owner","not-a-key","dragonpit.lab.test","SSH key","",""
+"10","","","","bad.hash","not-a-hash","dragonpit.lab.test","NTLM hash","",""
+"11","","","","public.only","","","","",""

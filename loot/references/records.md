@@ -8,7 +8,7 @@ What `loot find` prints. Use this to read its output and to cite it.
 |---|---|---|
 | host | ip, hostnames (list), os, state | `host:<ip>` |
 | service | host_id, port, protocol, name, product, version, banner, state | `service:<ip>-<proto>-<port>` |
-| credential | principal, realm, secret, secret_hash, hash_type, state, source, host_id (list), hosts (list), admin_hosts (list), keys (list) | `credential:<realm>\<principal>+<8 hex>` (realm and suffix only when known) |
+| credential | principal, realm, secret, secret_hash, hash_type, state, source, host_id (list), hosts (list), admin_hosts (list), keys (list) | `credential:<realm>\<principal>+<suffix>` (realm and suffix only when known; `plain-<8 hex>` for plaintext without an NT hash, otherwise `<8 hex>`) |
 | principal | principal, realm, sid | `principal:<realm>\<principal>` |
 | group | name, realm, dn, sid | `group:<realm>\<name>` |
 | share | host_id, name, permissions, remark | `share:<ip>-<name>` |
@@ -40,6 +40,9 @@ principals and groups are lower case.
   file it came from.
   `keys` lists the account's Kerberos keys from a secretsdump, each as
   `<etype>:<hex>` cited to its line (`find --where keys~aes256`).
+  A plaintext equal to a hash string stays separate from that hash's credential.
+  Older plaintext ids gain the `plain-` marker on the next write. Search again
+  for the current id before quoting a record whose id you saved earlier.
 - **Group membership** is a `relationship`: `src_id` is the member,
   `dst_id` the group.
 - `ext` holds other things a parser saw (for example `os_accuracy`). It is

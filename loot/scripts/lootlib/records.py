@@ -68,7 +68,11 @@ def make_id(rec: dict[str, Any]) -> str:
     if t == "credential":
         secret = _password_id(rec)
         base = f"credential:{scoped(rec['principal'])}"
-        return f"{base}+{_sha8(secret)}" if secret else base
+        if secret:
+            kind, value = secret
+            marker = "plain-" if kind == "plain" else ""
+            return f"{base}+{marker}{_sha8(value)}"
+        return base
     if t == "principal":
         return f"principal:{scoped(rec['principal'])}"
     if t == "group":
@@ -85,15 +89,15 @@ def make_id(rec: dict[str, Any]) -> str:
     return f"rel:{rec['src_id']}-{rec['kind']}-{rec['dst_id']}"
 
 
-def _password_id(rec: dict[str, Any]) -> str | None:
-    """What names the password: an NT hash, else the plaintext, else an unsalted hash.
+def _password_id(rec: dict[str, Any]) -> tuple[str, str] | None:
+    """What names the password, tagged as plaintext or hash: NT first, then plaintext, then an unsalted hash.
     A roasted ticket or a NetNTLM response differs every capture, so it names nothing."""
     hashed, kind = (rec.get("secret_hash") or "").lower(), rec.get("hash_type")
     if hashed and kind == "ntlm":
-        return hashed
+        return "hash", hashed
     if rec.get("secret"):
-        return rec["secret"]
-    return hashed if hashed and kind not in SALTED else None
+        return "plain", rec["secret"]
+    return ("hash", hashed) if hashed and kind not in SALTED else None
 
 
 _DCC2 = re.compile(r"^\$DCC2\$(\d{1,7})#([^#]+)#([0-9a-f]{32})$", re.I)
@@ -305,12 +309,32 @@ def _split_name(rec: dict[str, Any]) -> dict[str, Any]:
     return dict(rec, principal=user, realm=realm, prov=dict(rec["prov"], realm=dict(cited)))
 
 
+def _migrate_plain_ids(held: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """Rekey legacy plaintext credentials before a hash can reuse their untagged ids."""
+    moved = {}
+    for rid, rec in list(held.items()):
+        identity = _password_id(rec) if rec["type"] == "credential" else None
+        if identity is None or identity[0] != "plain":
+            continue
+        canonical = make_id(rec)
+        account, suffix = canonical.rsplit("+plain-", 1)
+        if rid != f"{account}+{suffix}":
+            continue
+        rec = dict(held.pop(rid), id=canonical)
+        if canonical in held:
+            merge(rec, held[canonical])
+        held[canonical] = rec
+        moved[rid] = canonical
+    return moved
+
+
 def put_all(eng: Engagement, recs: Iterable[dict[str, Any]]) -> tuple[int, int]:
     """Write records, merging into any with the same id; returns (new, updated)."""
     existing = load_all(eng)
-    touched: dict[str, dict[str, Any]] = {}
+    moved = _migrate_plain_ids(existing)
+    touched: dict[str, dict[str, Any]] = {rid: existing[rid] for rid in moved.values()}
     added: set[str] = set()
-    changed: set[str] = set()
+    changed: set[str] = set(touched)
     for rec in recs:
         rec = _split_name(rec)
         rec = dict(rec, id=rec["id"] if rec.get("id") in existing else make_id(rec))
@@ -347,4 +371,7 @@ def put_all(eng: Engagement, recs: Iterable[dict[str, Any]]) -> tuple[int, int]:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n")
         os.replace(tmp, path)
+    for rid in moved:
+        if rid not in held:
+            _path(eng, rid).unlink(missing_ok=True)
     return len(added), len(changed)

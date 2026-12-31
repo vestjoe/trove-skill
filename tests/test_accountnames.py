@@ -34,7 +34,7 @@ class AccountNames(EngagementCase):
     def test_the_realm_split_from_a_name_cites_the_name(self):
         self.propose_pair()
         cred = self.all("credential")[0]
-        self.assertEqual(cred["id"], "credential:north.sevenkingdoms.local\\arya.stark+" + cred["id"][-8:])
+        self.assertEqual(cred["id"], "credential:north.sevenkingdoms.local\\arya.stark+plain-" + cred["id"][-8:])
         self.assertEqual(cred["prov"]["realm"], cred["prov"]["principal"])
         self.assertEqual(cred["prov"]["realm"]["quote"], PAIR)
         self.assert_citations_hold()
